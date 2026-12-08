@@ -12,7 +12,7 @@ NNJavaBridge is the optional adapter between the [NNJava](https://github.com/ljr
 | JPMS module | `org.dynamisengine.nn.bridge` |
 | Java package | `org.dynamisengine.nn.bridge` |
 
-The bridge brings in `org.dynamisengine:nnjava-pretrained` and `nnjava-formats` 0.1.0-SNAPSHOT, and `org.dynamisengine:expresso-inference` 0.1.0-SNAPSHOT with its runtime. A consumer adds an NNJava execution backend such as `nnjava-backend-vectrix` (or the `neuralnetworks` aggregate) to build models. NNJava's Vectrix 5 preview and the engine's `vectrix-ml` 4.1.0 share the classpath; see the classpath note in the gap document.
+The bridge brings in `org.dynamisengine:nnjava-pretrained` and `nnjava-formats` 0.1.0-SNAPSHOT, and `org.dynamisengine:expresso-inference` 0.1.0-SNAPSHOT with its runtime. A consumer adds an NNJava execution backend such as `nnjava-backend-gpu` or `nnjava-backend-vectrix` (or the `neuralnetworks` aggregate) to build models. NNJava and the engine share one runtime: DynamisGPU 2.0.0-alpha.4, Vectrix 5.0.0-alpha.2 and the [DynamisMLKernels](https://github.com/ljramones/DynamisMLKernels) kernels.
 
 ## Use
 
@@ -23,13 +23,13 @@ try (var context = ExecutionContext.open("dynamis-gpu-throughput", deviceId);
     // ... use the model in NNJava ...
     NNJavaBridge.export("my model", model, checkpoint.configuration(), checkpoint.tokenizerMetadata(), target);
 }
-// In the engine (same process when both share a GPU runtime, otherwise another process):
+// In the engine, in this process or another one:
 try (var engine = LlamaModel.open(target, 4096)) { ... }
 ```
 
 `BridgedModel.open(name, model, config, tokenizer, capacity)` exports to a temporary file and opens it in the engine in one call. `NNJavaBridge.check(...)` and `checkCheckpoint(path)` report every difference without writing anything.
 
-**Process note.** NNJava holds Q4_K weights on its GPU backend, which currently runs on DynamisGPU 2.0, while ExpressoInference runs on DynamisGPU 1.17.1. A single JVM cannot hold both, so today the export and the engine run in separate processes. Once the engine moves to DynamisGPU 2.0, `BridgedModel.open` works in one process. The bridge's dependency on ExpressoInference is optional, so an NNJava application can export without pulling the engine's runtime.
+**One process.** NNJava's GPU backend and the engine run on the same DynamisGPU and kernel artifacts, so `BridgedModel.open` works in the process that built the model. `SingleProcessBridgeTest` checks this with Llama 3.1 8B: NNJava on its GPU backend, then the bridged engine, gives logits and tokens byte-identical to loading the original file. The bridge's dependency on ExpressoInference is optional, so an NNJava application can export without pulling in the engine's runtime.
 
 ## Build
 
