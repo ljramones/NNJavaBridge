@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>org.dynamisengine</groupId>
+    <artifactId>nnjava-bridge</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <name>NNJavaBridge</name>
+    <description>Optional adapter from NNJava-built models to the ExpressoInference engine</description>
+    <url>https://github.com/ljramones/NNJavaBridge</url>
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+        </license>
+    </licenses>
+    <scm>
+        <connection>scm:git:https://github.com/ljramones/NNJavaBridge.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/ljramones/NNJavaBridge.git</developerConnection>
+        <url>https://github.com/ljramones/NNJavaBridge</url>
+        <tag>HEAD</tag>
+    </scm>
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <nnjava.version>0.1.0-SNAPSHOT</nnjava.version>
+        <expresso.version>0.1.0-SNAPSHOT</expresso.version>
+        <!-- NNJava requires Vectrix 4.1.0; ExpressoInference was qualified with 4.0.0. A shared classpath holds one version. -->
+        <vectrix.version>4.1.0</vectrix.version>
+    </properties>
+    <dependencyManagement>
+        <dependencies>
+            <dependency><groupId>org.dynamisengine</groupId><artifactId>vectrix-core</artifactId><version>${vectrix.version}</version></dependency>
+            <dependency><groupId>org.dynamisengine</groupId><artifactId>vectrix-ml</artifactId><version>${vectrix.version}</version></dependency>
+        </dependencies>
+    </dependencyManagement>
+    <dependencies>
+        <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-pretrained</artifactId><version>${nnjava.version}</version></dependency>
+        <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-formats</artifactId><version>${nnjava.version}</version></dependency>
+        <dependency><groupId>org.dynamisengine</groupId><artifactId>expresso-inference</artifactId><version>${expresso.version}</version></dependency>
+        <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-backend-vectrix</artifactId><version>${nnjava.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-training</artifactId><version>${nnjava.version}</version><scope>test</scope></dependency>
+        <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.0</version><scope>test</scope></dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>
+            <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version>
+                <configuration><useModulePath>false</useModulePath></configuration></plugin>
+            <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
+        </plugins>
+    </build>
+</project>
