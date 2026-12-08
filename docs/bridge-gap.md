@@ -27,4 +27,4 @@ Measured on the M4 Max, 2026-12-08:
 
 ## Runtime note
 
-NNJava's GPU backend (DynamisGPU 2.0) and the engine (DynamisGPU 1.17.1) cannot share a JVM today, so export and inference run in separate processes. The engine runs byte-exact with NNJava's Vectrix 5 `vectrix-core` on its classpath. Moving the engine to DynamisGPU 2.0 removes the process boundary.
+NNJava's GPU backend and the engine share DynamisGPU 2.0.0-alpha.4, Vectrix 5.0.0-alpha.2 and DynamisMLKernels, so export and inference run in one JVM (`SingleProcessBridgeTest`). Before the engine moved to DynamisGPU 2.0 (ExpressoInference PR #1), they needed separate processes.

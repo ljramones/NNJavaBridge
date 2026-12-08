@@ -8,5 +8,5 @@ nnjava=${1:?NNJava checkout}
 expresso=${2:?ExpressoInference checkout}
 MAVEN_REPOSITORY="$repository" bash "$nnjava/.github/scripts/install-bundles.sh"
 MAVEN_REPOSITORY="$repository" bash "$expresso/.github/scripts/install-bundles.sh"
-mvn -B -q -f "$nnjava/pom.xml" -Dmaven.repo.local="$repository" install -DskipTests
+mvn -B -q -f "$nnjava/pom.xml" -Pgpu -Dmaven.repo.local="$repository" install -DskipTests
 mvn -B -q -f "$expresso/pom.xml" -Dmaven.repo.local="$repository" install -DskipTests

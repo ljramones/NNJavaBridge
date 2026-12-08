@@ -36,7 +36,8 @@ jobs:
         run: mvn -B -Dmaven.repo.local="$RUNNER_TEMP/m2" clean verify
 
   checkpoint:
-    # Engine checkpoint read through NNJava on the M4 Max runner (repository variable BRIDGE_GGUF).
+    # Engine checkpoint read through NNJava, and NNJava's GPU model opened in the engine in one process, on the M4 Max
+    # runner (repository variable BRIDGE_GGUF). GPU work holds the shared host lock.
     # Never runs code from forks on the self-hosted machine.
     needs: verify
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -53,8 +54,10 @@ jobs:
         with: { repository: ljramones/ExpressoInference, ref: '${{ env.EXPRESSO_REF }}', path: .ci/expresso, persist-credentials: false }
       - name: Install NNJava and ExpressoInference with their released dependencies
         run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-upstream.sh .ci/nnjava .ci/expresso
-      - name: Verify including the real-checkpoint test
-        run: mvn -B -Dmaven.repo.local="$RUNNER_TEMP/m2" -Dnnjava.test.gguf="${{ vars.BRIDGE_GGUF }}" clean verify
+      - name: Verify including the real-checkpoint and single-process GPU tests
+        run: |
+          python3 scripts/with-benchmark-lock.py -- \
+            mvn -B -Dmaven.repo.local="$RUNNER_TEMP/m2" -Dnnjava.test.gguf="${{ vars.BRIDGE_GGUF }}" clean verify
       - uses: actions/upload-artifact@v4
         if: always()
         with:
