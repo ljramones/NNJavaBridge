@@ -1,11 +1,22 @@
-name: Verification
-on: [ push, pull_request ]
+name: CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      nnjava_ref:
+        description: NNJava ref to build against
+        default: main
+      expresso_ref:
+        description: ExpressoInference ref to build against
+        default: main
 permissions:
   contents: read
 env:
-  # Refs that contain the split; change to release tags once NNJava and ExpressoInference publish artifacts.
-  NNJAVA_REF: main
-  EXPRESSO_REF: main
+  NNJAVA_REF: ${{ inputs.nnjava_ref || 'main' }}
+  EXPRESSO_REF: ${{ inputs.expresso_ref || 'main' }}
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -16,26 +27,36 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: actions/checkout@v4
-        with: { repository: ljramones/NNJava, ref: '${{ env.NNJAVA_REF }}', path: .ci-deps/nnjava }
+        with: { repository: ljramones/NNJava, ref: '${{ env.NNJAVA_REF }}', path: .ci/nnjava, persist-credentials: false }
       - uses: actions/checkout@v4
-        with: { repository: ljramones/ExpressoInference, ref: '${{ env.EXPRESSO_REF }}', path: .ci-deps/expresso }
-      - uses: actions/checkout@v4
-        with: { repository: ljramones/DynamicGPU, ref: 102dea77528b16c2d7e69235a6b7fa4507eeec62, path: .ci-deps/dynamisgpu }
-      - name: Install Vectrix releases
-        run: |
-          mkdir -p "$RUNNER_TEMP/m2"
-          for v in 4.0.0 4.1.0; do
-            curl -fsSL -o "$RUNNER_TEMP/vectrix-$v.zip" https://github.com/ljramones/vectrix/releases/download/v$v/vectrix-$v-maven.zip
-            unzip -q "$RUNNER_TEMP/vectrix-$v.zip" -d "$RUNNER_TEMP"
-            cp -R "$RUNNER_TEMP/vectrix-$v/repository/." "$RUNNER_TEMP/m2/"
-          done
-      - name: Install NNJava
-        run: mvn -B -f .ci-deps/nnjava/pom.xml -Dmaven.repo.local="$RUNNER_TEMP/m2" install -DskipTests
-      - name: Install ExpressoInference and its pinned DynamisGPU runtime (portable)
-        run: |
-          mvn -B -f .ci-deps/dynamisgpu/pom.xml -Dmaven.repo.local="$RUNNER_TEMP/m2" \
-            -pl dynamis-gpu-api,dynamis-gpu-metal,dynamis-gpu-primitives -am package -DskipTests
-          python3 .ci-deps/expresso/scripts/local-runtime.py --allow-missing-native .ci-deps/dynamisgpu "$RUNNER_TEMP/m2"
-          mvn -B -f .ci-deps/expresso/pom.xml -Dmaven.repo.local="$RUNNER_TEMP/m2" install -DskipTests
+        with: { repository: ljramones/ExpressoInference, ref: '${{ env.EXPRESSO_REF }}', path: .ci/expresso, persist-credentials: false }
+      - name: Install NNJava and ExpressoInference with their released dependencies
+        run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-upstream.sh .ci/nnjava .ci/expresso
       - name: Verify
         run: mvn -B -Dmaven.repo.local="$RUNNER_TEMP/m2" clean verify
+
+  checkpoint:
+    # Engine checkpoint read through NNJava on the M4 Max runner (repository variable BRIDGE_GGUF).
+    # Never runs code from forks on the self-hosted machine.
+    needs: verify
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [ self-hosted, macOS, ARM64, metal ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/checkout@v4
+        with: { repository: ljramones/NNJava, ref: '${{ env.NNJAVA_REF }}', path: .ci/nnjava, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: ljramones/ExpressoInference, ref: '${{ env.EXPRESSO_REF }}', path: .ci/expresso, persist-credentials: false }
+      - name: Install NNJava and ExpressoInference with their released dependencies
+        run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-upstream.sh .ci/nnjava .ci/expresso
+      - name: Verify including the real-checkpoint test
+        run: mvn -B -Dmaven.repo.local="$RUNNER_TEMP/m2" -Dnnjava.test.gguf="${{ vars.BRIDGE_GGUF }}" clean verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkpoint-reports
+          path: target/surefire-reports/

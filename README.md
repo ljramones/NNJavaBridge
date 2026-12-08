@@ -32,11 +32,12 @@ try (var context = ExecutionContext.cpu(); var model = config.definition(4096).b
 
 ## Build
 
-NNJava and ExpressoInference artifacts must be resolvable from a Maven repository (published or staged). With a settings file that adds the staging repository:
+The bridge builds against NNJava and ExpressoInference artifacts. Until they are published, install both from checkouts with their verified released dependencies, as CI does:
 
 ```sh
-mvn -s settings-with-staging.xml clean verify
-mvn -s settings-with-staging.xml -Dnnjava.test.gguf=/absolute/path/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf verify
+MAVEN_REPOSITORY=~/.m2/repository .github/scripts/install-upstream.sh ../NNJava ../ExpressoInference
+mvn clean verify
+mvn -Dnnjava.test.gguf=/absolute/path/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf verify
 ```
 
-The second command also runs `CheckpointBridgeTest` against the engine's qualified checkpoint.
+The last command also runs `CheckpointBridgeTest` against the engine's qualified checkpoint. CI runs it on the self-hosted M4 Max runner, using the repository variable `BRIDGE_GGUF`.
