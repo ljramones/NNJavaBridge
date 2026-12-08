@@ -29,7 +29,8 @@
     <dependencies>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-pretrained</artifactId><version>${nnjava.version}</version></dependency>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-formats</artifactId><version>${nnjava.version}</version></dependency>
-        <dependency><groupId>org.dynamisengine</groupId><artifactId>expresso-inference</artifactId><version>${expresso.version}</version></dependency>
+        <!-- Optional: export needs only NNJava; BridgedModel.open needs the engine in the same process. -->
+        <dependency><groupId>org.dynamisengine</groupId><artifactId>expresso-inference</artifactId><version>${expresso.version}</version><optional>true</optional></dependency>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-backend-vectrix</artifactId><version>${nnjava.version}</version><scope>test</scope></dependency>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-training</artifactId><version>${nnjava.version}</version><scope>test</scope></dependency>
         <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.0</version><scope>test</scope></dependency>

@@ -2,6 +2,6 @@
 module org.dynamisengine.nn.bridge {
     requires transitive org.dynamisengine.nn.pretrained;
     requires transitive org.dynamisengine.nn.formats;
-    requires transitive org.dynamisengine.expresso.inference;
+    requires static transitive org.dynamisengine.expresso.inference; // optional: only BridgedModel opens the engine
     exports org.dynamisengine.nn.bridge;
 }

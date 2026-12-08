@@ -9,8 +9,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.LongPredicate;
 
-import org.dynamisengine.nn.inference.llama31metal.LlamaModel;
-
 /** Result of checking a translated model against {@link ExpressoTarget}. */
 public record CompatibilityReport(String origin, List<Finding> findings) {
     public CompatibilityReport {
@@ -42,10 +40,6 @@ public record CompatibilityReport(String origin, List<Finding> findings) {
         }
         tokenizer(findings, model);
         tensors(findings, model);
-        if (model.fromNNJavaModel()) {
-            findings.add(new Finding(Finding.Category.WEIGHT_TRANSFER, "weights",
-                    "NNJava in-memory tensors", "a GGUF file passed to LlamaModel.open(Path, capacity)"));
-        }
         return new CompatibilityReport(model.origin(), findings);
     }
 
@@ -113,23 +107,36 @@ public record CompatibilityReport(String origin, List<Finding> findings) {
                 findings.add(new Finding(Finding.Category.TOKENIZER, "eos_token_ids", String.valueOf(eos), "contains " + ExpressoTarget.EOS_TOKEN));
             }
             for (Object id : eos) {
-                if (id instanceof Integer token && !LlamaModel.isEndOfGeneration(token)) {
+                if (id instanceof Integer token && !ExpressoTarget.END_OF_GENERATION.contains(token)) {
                     findings.add(new Finding(Finding.Category.TOKENIZER, "eos_token_ids", String.valueOf(token),
-                            "an engine end-of-generation ID (LlamaModel.isEndOfGeneration)"));
+                            "an engine end-of-generation ID " + ExpressoTarget.END_OF_GENERATION));
                 }
             }
-            for (String key : List.of("tokenizer.ggml.model", "tokenizer.ggml.pre", "tokenizer.ggml.tokens", "tokenizer.ggml.merges",
-                    "tokenizer.ggml.token_type")) {
-                findings.add(new Finding(Finding.Category.TOKENIZER, key, "absent from NNJava LlamaConfig", "checkpoint tokenizer data"));
+            if (!m.containsKey("tokenizer.ggml.tokens")) {
+                for (String key : List.of("tokenizer.ggml.model", "tokenizer.ggml.pre", "tokenizer.ggml.tokens", "tokenizer.ggml.merges",
+                        "tokenizer.ggml.token_type")) {
+                    findings.add(new Finding(Finding.Category.TOKENIZER, key, "absent from NNJava LlamaConfig", "checkpoint tokenizer data"));
+                }
+                return;
             }
-        } else {
+        }
+        {
             require(findings, m, "tokenizer.ggml.eos_token_id", v -> v == ExpressoTarget.EOS_TOKEN, String.valueOf(ExpressoTarget.EOS_TOKEN),
                     Finding.Category.TOKENIZER);
-            if (m.get("tokenizer.ggml.eos_token_id") instanceof Number eos && !LlamaModel.isEndOfGeneration(eos.intValue())) {
+            if (m.get("tokenizer.ggml.eos_token_id") instanceof Number eos && !ExpressoTarget.END_OF_GENERATION.contains(eos.intValue())) {
                 findings.add(new Finding(Finding.Category.TOKENIZER, "tokenizer.ggml.eos_token_id", eos.toString(), "an engine end-of-generation ID"));
             }
             text(findings, m, "tokenizer.ggml.model", ExpressoTarget.TOKENIZER_MODEL, Finding.Category.TOKENIZER);
             text(findings, m, "tokenizer.ggml.pre", ExpressoTarget.TOKENIZER_PRE, Finding.Category.TOKENIZER);
+            for (String key : List.of("tokenizer.ggml.tokens", "tokenizer.ggml.token_type")) {
+                if (!(m.get(key) instanceof List<?> list) || list.size() != ExpressoTarget.VOCABULARY) {
+                    findings.add(new Finding(Finding.Category.TOKENIZER, key, m.get(key) instanceof List<?> list ? list.size() + " entries" : "absent",
+                            ExpressoTarget.VOCABULARY + " entries"));
+                }
+            }
+            if (!(m.get("tokenizer.ggml.merges") instanceof List<?> merges) || merges.isEmpty()) {
+                findings.add(new Finding(Finding.Category.TOKENIZER, "tokenizer.ggml.merges", "absent", "byte-pair merges"));
+            }
         }
     }
 
@@ -150,6 +157,9 @@ public record CompatibilityReport(String origin, List<Finding> findings) {
                 String found = tensor.ggmlType() < 0 ? tensor.storage() : ExpressoTarget.ggmlName(tensor.ggmlType())
                         + (tensor.storage().startsWith("NNJava") ? " (" + tensor.storage() + ")" : "");
                 findings.add(new Finding(Finding.Category.WEIGHT_ENCODING, required.name(), found, types(required.ggmlTypes())));
+            } else if (!tensor.exportable()) {
+                findings.add(new Finding(Finding.Category.WEIGHT_TRANSFER, required.name(), tensor.storage() + " without its original blocks",
+                        "blocks retained at import (GgufLlamaCheckpoint.load(..., retainEncodedBlocks = true))"));
             }
         }
         for (var tensor : present.entrySet()) {

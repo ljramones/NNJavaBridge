@@ -29,9 +29,13 @@ public final class ExpressoTarget {
     public static final int FILE_TYPE = 15;
     public static final int BOS_TOKEN = 128_000;
     public static final int EOS_TOKEN = 128_009;
+    /** Token IDs the engine treats as end of generation ({@code LlamaModel.isEndOfGeneration}). */
+    public static final Set<Integer> END_OF_GENERATION = Set.of(128_001, 128_008, 128_009);
     public static final String TOKENIZER_MODEL = "gpt2";
     public static final String TOKENIZER_PRE = "llama-bpe";
 
+    /** GGUF {@code general.quantization_version} of the K-quant blocks. */
+    public static final int QUANTIZATION_VERSION = 2;
     public static final int GGML_F32 = 0;
     public static final int GGML_Q4_K = 12;
     public static final int GGML_Q6_K = 14;
