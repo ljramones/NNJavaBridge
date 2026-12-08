@@ -28,16 +28,13 @@
         <!-- NNJava requires Vectrix 4.1.0; ExpressoInference was qualified with 4.0.0. A shared classpath holds one version. -->
         <vectrix.version>4.1.0</vectrix.version>
     </properties>
-    <dependencyManagement>
-        <dependencies>
-            <dependency><groupId>org.dynamisengine</groupId><artifactId>vectrix-core</artifactId><version>${vectrix.version}</version></dependency>
-            <dependency><groupId>org.dynamisengine</groupId><artifactId>vectrix-ml</artifactId><version>${vectrix.version}</version></dependency>
-        </dependencies>
-    </dependencyManagement>
     <dependencies>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-pretrained</artifactId><version>${nnjava.version}</version></dependency>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-formats</artifactId><version>${nnjava.version}</version></dependency>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>expresso-inference</artifactId><version>${expresso.version}</version></dependency>
+        <!-- Declared directly (not only managed) so consumers resolve one consistent Vectrix pair through the bridge. -->
+        <dependency><groupId>org.dynamisengine</groupId><artifactId>vectrix-core</artifactId><version>${vectrix.version}</version></dependency>
+        <dependency><groupId>org.dynamisengine</groupId><artifactId>vectrix-ml</artifactId><version>${vectrix.version}</version></dependency>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-backend-vectrix</artifactId><version>${nnjava.version}</version><scope>test</scope></dependency>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-training</artifactId><version>${nnjava.version}</version><scope>test</scope></dependency>
         <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.0</version><scope>test</scope></dependency>
