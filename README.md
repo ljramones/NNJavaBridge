@@ -12,7 +12,7 @@ NNJavaBridge is the optional adapter between the [NNJava](https://github.com/ljr
 | JPMS module | `org.dynamisengine.nn.bridge` |
 | Java package | `org.dynamisengine.nn.bridge` |
 
-The bridge brings in `org.dynamisengine:nnjava-pretrained` and `nnjava-formats` 0.1.0-SNAPSHOT, and `org.dynamisengine:expresso-inference` 0.1.0-SNAPSHOT with its runtime. A consumer adds an NNJava execution backend such as `nnjava-backend-gpu` or `nnjava-backend-vectrix` (or the `neuralnetworks` aggregate) to build models. NNJava and the engine share one runtime: DynamisGPU 2.0.0-alpha.4, Vectrix 5.0.0-alpha.2 and the [DynamisMLKernels](https://github.com/ljramones/DynamisMLKernels) kernels.
+The bridge brings in `org.dynamisengine:nnjava-pretrained` and `nnjava-formats` 0.1.0-SNAPSHOT, and `org.dynamisengine:expresso-inference` 0.1.0-SNAPSHOT with its runtime. A consumer adds an NNJava execution backend such as `nnjava-backend-gpu` or `nnjava-backend-vectrix` (or the `neuralnetworks` aggregate) to build models. NNJava and the engine share one runtime: DynamisGPU 2.0.0, Vectrix 5.0.0 and DynamisMLKernels 0.1.0 (GitHub release bundles).
 
 ## Use
 
