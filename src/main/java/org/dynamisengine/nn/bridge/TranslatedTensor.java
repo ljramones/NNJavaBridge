@@ -11,7 +11,9 @@ package org.dynamisengine.nn.bridge;
  * @param ggmlType GGML type that holds the values without conversion, or -1 if GGUF has none
  * @param interleaveRotaryRows true if rows must be reordered from NNJava's split-half rotary layout to GGUF's
  *                             interleaved layout; whole rows move, so the reordering is exact
+ * @param exportable true if the source holds the bytes the bridge would write (FP32 values, or frozen GGML blocks
+ *                   retained at import)
  */
 public record TranslatedTensor(String name, String source, long rows, long cols, String storage, int ggmlType,
-                               boolean interleaveRotaryRows) {
+                               boolean interleaveRotaryRows, boolean exportable) {
 }

@@ -2,7 +2,7 @@
 
 NNJavaBridge is the optional adapter between the [NNJava](https://github.com/ljramones/NNJava) framework and the [ExpressoInference](https://github.com/ljramones/ExpressoInference) engine. It translates an NNJava Llama model's configuration, parameter names and tokenizer information into the engine's GGUF mapping and checks the result against the one representation the engine opens. Neither product depends on the bridge.
 
-**Status.** With NNJava 0.1.0 and ExpressoInference 0.1.0 no NNJava-held model can be represented in the engine. The engine opens only the Llama 3.1 8B Instruct Q4_K_M GGUF mapping from a file. NNJava has no Q4_K or Q6_K encoder, no Llama 3.1 rotary frequency factors and no GGUF writer. `NNJavaBridge.open` therefore throws `UnsupportedModelException`, whose message lists every difference by category. [docs/bridge-gap.md](docs/bridge-gap.md) records the missing representations and the smallest extensions that would close the gap.
+**Status.** Llama 3.1 8B Instruct Q4_K_M loaded through NNJava is supported and byte-exact. NNJava loads the checkpoint with `GgufLlamaCheckpoint.load(..., retainEncodedBlocks = true)`, keeping its rotary factors, original Q4_K/Q6_K blocks and tokenizer data. The bridge translates and writes them as the engine's GGUF mapping. The engine then produces byte-identical logits and tokens to a direct load of the original file. Other NNJava models get a categorized `UnsupportedModelException`; [docs/bridge-gap.md](docs/bridge-gap.md) lists what is still missing for them.
 
 ## Coordinates
 
@@ -17,18 +17,19 @@ The bridge brings in `org.dynamisengine:nnjava-pretrained` and `nnjava-formats` 
 ## Use
 
 ```java
-var config = new LlamaConfig(128_256, 4096, 32, 131_072, 32, 8, 14_336, 1e-5f, 500_000,
-        false, 128_000, List.of(128_001, 128_008, 128_009));
-CompatibilityReport report = NNJavaBridge.check("my-model", config);
-System.out.println(report.describe());           // grouped differences
-report.missingRepresentations();                 // what would have to exist
-
-try (var context = ExecutionContext.cpu(); var model = config.definition(4096).build(context)) {
-    NNJavaBridge.open("my-model", model, config, 4096);   // throws UnsupportedModelException today
+var checkpoint = GgufLlamaCheckpoint.open(gguf);
+try (var context = ExecutionContext.open("dynamis-gpu-throughput", deviceId);
+     var model = checkpoint.load(context, 4096, new WeightLoadLimits(Long.MAX_VALUE, Integer.MAX_VALUE), true)) {
+    // ... use the model in NNJava ...
+    NNJavaBridge.export("my model", model, checkpoint.configuration(), checkpoint.tokenizerMetadata(), target);
 }
+// In the engine (same process when both share a GPU runtime, otherwise another process):
+try (var engine = LlamaModel.open(target, 4096)) { ... }
 ```
 
-`NNJavaBridge.checkCheckpoint(path)` reads a GGUF checkpoint's metadata and tensor descriptors through NNJava's reader, checks them against the engine mapping and records whether NNJava's own loader accepts the file.
+`BridgedModel.open(name, model, config, tokenizer, capacity)` exports to a temporary file and opens it in the engine in one call. `NNJavaBridge.check(...)` and `checkCheckpoint(path)` report every difference without writing anything.
+
+**Process note.** NNJava holds Q4_K weights on its GPU backend, which currently runs on DynamisGPU 2.0, while ExpressoInference runs on DynamisGPU 1.17.1. A single JVM cannot hold both, so today the export and the engine run in separate processes. Once the engine moves to DynamisGPU 2.0, `BridgedModel.open` works in one process. The bridge's dependency on ExpressoInference is optional, so an NNJava application can export without pulling the engine's runtime.
 
 ## Build
 
