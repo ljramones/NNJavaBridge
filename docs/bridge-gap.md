@@ -39,4 +39,4 @@ Comparison rule: the engine's logits from the bridged model must equal the direc
 
 ## Classpath note
 
-NNJava builds against Vectrix 4.1.0 and the engine was qualified with Vectrix 4.0.0 through DynamisGPU. A combined classpath holds one version; this bridge declares Vectrix 4.1.0 directly so consumers resolve one consistent `vectrix-core` and `vectrix-ml` pair (a managed-only pin let Maven mix `vectrix-ml` 4.0.0 with `vectrix-core` 4.1.0). Before any extension runs the engine from the bridge, either qualify the engine's DynamisGPU runtime with Vectrix 4.1.0 or align the versions.
+NNJava builds against Vectrix 5.0.0-alpha.2 (`vectrix-core`). The engine runs on DynamisGPU 1.17.1, whose kernels use `vectrix-ml` 4.1.0. A combined classpath resolves `vectrix-core` 5.0.0-alpha.2 together with `vectrix-ml` 4.1.0. The bridge does not execute the engine yet, so that combination is unqualified. Before extension A runs the engine from an NNJava process, qualify it: the engine's logits on this classpath must equal its qualified capture byte for byte. Otherwise the engine needs a separate process.
