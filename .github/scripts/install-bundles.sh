@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Install NNJavaBridge's dependencies into an isolated Maven repository from their GitHub release bundles, verifying
+# each SHA-256: the shared runtime, then NNJava and ExpressoInference. NNJava's bundle carries its own verifying
+# installer (install.py); the others hold a Maven repository tree.
+repository=${MAVEN_REPOSITORY:?Set MAVEN_REPOSITORY to the Maven repository to fill}
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+install_bundle() {
+    local project=$1 artifact=$2 version=$3 expected=$4
+    local archive="$artifact-$version-maven.zip"
+    curl --fail --silent --show-error --location --retry 3 \
+        "https://github.com/ljramones/$project/releases/download/v$version/$archive" -o "$scratch/$archive"
+    (cd "$scratch" && echo "$expected  $archive" | shasum -a 256 -c -)
+    unzip -q "$scratch/$archive" -d "$scratch"
+    if [[ -f $scratch/$artifact-$version/install.py ]]; then
+        python3 "$scratch/$artifact-$version/install.py" --repository "$repository"
+    else
+        cp -R "$scratch/$artifact-$version/repository/." "$repository/"
+    fi
+}
+mkdir -p "$repository"
+install_bundle dynamis-parent dynamis-parent 1.0.1 255cb2855ca4829ac965c10b99d61c046fd1b9b4b0f46ddaaade1c54ed761bff
+install_bundle vectrix vectrix 5.0.0 b68f1539d3c6d378c284ad8fdbdb80ebe1d355f149e194656d60b039878902c2
+install_bundle DynamisGPU dynamisgpu 2.0.0 d067e34a94709a59e8fcbb2c49088a8c465ac789c17f8bc57d47161d7ac70ab0
+install_bundle DynamisMLKernels dynamis-ml-kernels 0.1.1 3db3de0728476adc667f266f01f5f5798d529cd1db1789f3b3e76e599c0c71a7
+install_bundle NNJava nnjava 0.1.0 7c6befb6a61a28bd94d11a4bdfa8cc7bd06f3c0a9e7f48855393e72e4d9c9535
+install_bundle ExpressoInference expresso-inference 0.1.0 3b502e6f912ccf673be600f4bc28c3108c32f492d2d0538165960b67c5ff527c

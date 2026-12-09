@@ -8,11 +8,11 @@ NNJavaBridge is the optional adapter between the [NNJava](https://github.com/ljr
 
 | Artifact | Coordinate |
 |---|---|
-| Bridge | `org.dynamisengine:nnjava-bridge:0.1.0-SNAPSHOT` |
+| Bridge | `org.dynamisengine:nnjava-bridge:0.1.0` (GitHub release [`v0.1.0`](https://github.com/ljramones/NNJavaBridge/releases/tag/v0.1.0); [release notes](docs/release-notes-0.1.0.md)) |
 | JPMS module | `org.dynamisengine.nn.bridge` |
 | Java package | `org.dynamisengine.nn.bridge` |
 
-The bridge brings in `org.dynamisengine:nnjava-pretrained` and `nnjava-formats` 0.1.0-SNAPSHOT, and `org.dynamisengine:expresso-inference` 0.1.0-SNAPSHOT with its runtime. A consumer adds an NNJava execution backend such as `nnjava-backend-gpu` or `nnjava-backend-vectrix` (or the `neuralnetworks` aggregate) to build models. NNJava and the engine share one runtime: DynamisGPU 2.0.0, Vectrix 5.0.0 and DynamisMLKernels 0.1.0 (GitHub release bundles).
+The bridge brings in `org.dynamisengine:nnjava-pretrained` and `nnjava-formats` 0.1.0, and `org.dynamisengine:expresso-inference` 0.1.0 with its runtime. A consumer adds an NNJava execution backend such as `nnjava-backend-gpu` or `nnjava-backend-vectrix` (or the `neuralnetworks` aggregate) to build models. NNJava and the engine share one runtime: DynamisGPU 2.0.0, Vectrix 5.0.0 and DynamisMLKernels (GitHub release bundles). NNJava 0.1.0 was built on DynamisMLKernels 0.1.0 and ExpressoInference 0.1.0 on 0.1.1. One process loads one, so the bridge's POM manages both kernel artifacts to 0.1.1, which only extends a decode route that is byte-equal to the generic kernel. Do the same in an application that uses both products.
 
 ## Use
 
@@ -33,20 +33,31 @@ try (var engine = LlamaModel.open(target, 4096)) { ... }
 
 ## Build
 
-The bridge builds against NNJava and ExpressoInference artifacts. Until they are published, install both at their pinned commits with their verified released dependencies, as CI does:
+The bridge builds against the NNJava and ExpressoInference 0.1.0 release bundles and their shared runtime. [`.github/scripts/install-bundles.sh`](.github/scripts/install-bundles.sh) downloads each one, verifies its SHA-256 and installs it, as CI does:
 
 ```sh
-MAVEN_REPOSITORY=~/.m2/repository .github/scripts/install-upstream.sh .ci/nnjava .ci/expresso
+MAVEN_REPOSITORY=~/.m2/repository .github/scripts/install-bundles.sh
 mvn clean verify
 mvn -Dnnjava.test.gguf=/absolute/path/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf verify
 ```
 
-The last command also runs `CheckpointBridgeTest` against the engine's qualified checkpoint. CI runs it on the self-hosted M4 Max runner, using the repository variable `BRIDGE_GGUF`.
+The last command also runs `CheckpointBridgeTest` and `SingleProcessBridgeTest` against the engine's qualified checkpoint. CI runs them on the self-hosted M4 Max runner, using the repository variable `BRIDGE_GGUF`.
 
-### Upstream pins
+To move to newer NNJava or ExpressoInference releases, change their lines in `install-bundles.sh` (version and SHA-256) and the versions in `pom.xml` in one commit, so CI proves the bridge against them.
 
-[`.github/upstream-pins`](.github/upstream-pins) records the full commit SHA of NNJava (`NNJAVA`) and ExpressoInference (`EXPRESSO`) that the bridge builds against. `install-upstream.sh` clones a checkout directory that does not exist yet at its pin. It refuses any checkout, new or existing (such as `../NNJava`), that is not exactly the pinned commit or has local changes.
+## Releasing
 
-To bump a pin, replace the SHA with the full SHA of a commit on that repository's `main` (`git rev-parse origin/main` in a fetched checkout), delete `.ci/`, and run the commands above. Commit the pin change on its own, so CI proves the bridge against the new upstream.
+Releases are GitHub Maven bundles, like NNJava, ExpressoInference and the runtime. In the release commit, set the version in `pom.xml` (the script refuses a `-SNAPSHOT`) and `project.build.outputTimestamp` to the release date. Then build against the verified bundles in an isolated repository:
 
-After the NNJava and ExpressoInference 0.1.0 releases, the pins and the source builds will be replaced by the released Maven bundles, installed by SHA-256 like the runtime bundles, and the bridge will depend on version 0.1.0.
+```sh
+M2=$(mktemp -d)
+MAVEN_REPOSITORY="$M2" .github/scripts/install-bundles.sh
+scripts/package-release.sh -Dmaven.repo.local="$M2"
+```
+
+The script runs `mvn clean deploy` to a file repository in `target/release/repository`; further arguments go to Maven. It writes `target/release/nnjava-bridge-<version>-maven.zip`, which holds:
+- that repository: the JAR, the sources JAR and the POM;
+- `README.txt`, listing the bundles to install first and their SHA-256;
+- `install.sh`.
+
+`target/release/SHA256SUMS` lists the zip and the JAR. The build is reproducible, so run it twice in separate clones and compare `SHA256SUMS` before uploading.

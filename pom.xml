@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.dynamisengine</groupId>
     <artifactId>nnjava-bridge</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <name>NNJavaBridge</name>
     <description>Optional adapter from NNJava-built models to the ExpressoInference engine</description>
     <url>https://github.com/ljramones/NNJavaBridge</url>
@@ -23,9 +23,19 @@
     <properties>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <nnjava.version>0.1.0-SNAPSHOT</nnjava.version>
-        <expresso.version>0.1.0-SNAPSHOT</expresso.version>
+        <nnjava.version>0.1.0</nnjava.version>
+        <expresso.version>0.1.0</expresso.version>
+        <!-- NNJava 0.1.0 was built on DynamisMLKernels 0.1.0 and ExpressoInference 0.1.0 on 0.1.1; one process needs one.
+             0.1.1 only extends a decode route that is byte-equal to the generic kernel (DynamisMLKernels release notes). -->
+        <dynamismlkernels.version>0.1.1</dynamismlkernels.version>
+        <project.build.outputTimestamp>2026-12-09T00:00:00Z</project.build.outputTimestamp>
     </properties>
+    <dependencyManagement>
+        <dependencies>
+            <dependency><groupId>org.dynamisengine</groupId><artifactId>dynamis-ml-kernels-gpu</artifactId><version>${dynamismlkernels.version}</version></dependency>
+            <dependency><groupId>org.dynamisengine</groupId><artifactId>dynamis-ml-kernels-cpu</artifactId><version>${dynamismlkernels.version}</version></dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-pretrained</artifactId><version>${nnjava.version}</version></dependency>
         <dependency><groupId>org.dynamisengine</groupId><artifactId>nnjava-formats</artifactId><version>${nnjava.version}</version></dependency>
@@ -43,6 +53,9 @@
             <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.2</version>
                 <configuration><useModulePath>false</useModulePath></configuration></plugin>
             <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-jar-plugin</artifactId><version>3.4.2</version></plugin>
+            <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-source-plugin</artifactId><version>3.3.1</version><executions><execution><id>attach-sources</id><goals><goal>jar-no-fork</goal></goals></execution></executions></plugin>
+            <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-install-plugin</artifactId><version>3.1.4</version></plugin>
+            <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-deploy-plugin</artifactId><version>3.1.4</version></plugin>
         </plugins>
     </build>
 </project>
