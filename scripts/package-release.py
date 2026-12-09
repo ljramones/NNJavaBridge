@@ -38,7 +38,7 @@ if not runtime:
 runtime_lines = "".join(f"  https://github.com/ljramones/{project}/releases/download/v{v}/{name}-{v}-maven.zip\n"
                         f"    SHA-256 {sha}\n" for project, name, v, sha in runtime)
 
-readme = f"""ExpressoInference {version}
+readme = f"""NNJavaBridge {version}
 
 Optional adapter from NNJava-built Llama models to the ExpressoInference engine.
 This Maven repository bundle is distributed through GitHub, not Maven Central. Requires JDK 25.
