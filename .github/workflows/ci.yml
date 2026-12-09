@@ -4,18 +4,8 @@ on:
     branches: [ main ]
   pull_request:
   workflow_dispatch:
-    inputs:
-      nnjava_ref:
-        description: NNJava ref to build against
-        default: main
-      expresso_ref:
-        description: ExpressoInference ref to build against
-        default: main
 permissions:
   contents: read
-env:
-  NNJAVA_REF: ${{ inputs.nnjava_ref || 'main' }}
-  EXPRESSO_REF: ${{ inputs.expresso_ref || 'main' }}
 
 jobs:
   verify:
@@ -26,11 +16,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - uses: actions/checkout@v4
-        with: { repository: ljramones/NNJava, ref: '${{ env.NNJAVA_REF }}', path: .ci/nnjava, persist-credentials: false }
-      - uses: actions/checkout@v4
-        with: { repository: ljramones/ExpressoInference, ref: '${{ env.EXPRESSO_REF }}', path: .ci/expresso, persist-credentials: false }
-      - name: Install NNJava and ExpressoInference with their released dependencies
+      - name: Install NNJava and ExpressoInference at their pinned commits with their released dependencies
         run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-upstream.sh .ci/nnjava .ci/expresso
       - name: Verify
         run: mvn -B -Dmaven.repo.local="$RUNNER_TEMP/m2" clean verify
@@ -48,11 +34,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - uses: actions/checkout@v4
-        with: { repository: ljramones/NNJava, ref: '${{ env.NNJAVA_REF }}', path: .ci/nnjava, persist-credentials: false }
-      - uses: actions/checkout@v4
-        with: { repository: ljramones/ExpressoInference, ref: '${{ env.EXPRESSO_REF }}', path: .ci/expresso, persist-credentials: false }
-      - name: Install NNJava and ExpressoInference with their released dependencies
+      - name: Install NNJava and ExpressoInference at their pinned commits with their released dependencies
         run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-upstream.sh .ci/nnjava .ci/expresso
       - name: Verify including the real-checkpoint and single-process GPU tests
         run: |

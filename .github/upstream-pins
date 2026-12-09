@@ -1,0 +1,4 @@
+# Upstream commits that CI and install-upstream.sh build the bridge against: full 40-character SHAs on each
+# repository's main branch. To bump a pin, see "Upstream pins" in README.md.
+NNJAVA=abbea553312d2cfc89c55a6f5127c89666e76a0d
+EXPRESSO=70240174a3395314a5e83c5c3676ac59a56daac4

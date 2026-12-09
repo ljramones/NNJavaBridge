@@ -33,12 +33,20 @@ try (var engine = LlamaModel.open(target, 4096)) { ... }
 
 ## Build
 
-The bridge builds against NNJava and ExpressoInference artifacts. Until they are published, install both from checkouts with their verified released dependencies, as CI does:
+The bridge builds against NNJava and ExpressoInference artifacts. Until they are published, install both at their pinned commits with their verified released dependencies, as CI does:
 
 ```sh
-MAVEN_REPOSITORY=~/.m2/repository .github/scripts/install-upstream.sh ../NNJava ../ExpressoInference
+MAVEN_REPOSITORY=~/.m2/repository .github/scripts/install-upstream.sh .ci/nnjava .ci/expresso
 mvn clean verify
 mvn -Dnnjava.test.gguf=/absolute/path/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf verify
 ```
 
 The last command also runs `CheckpointBridgeTest` against the engine's qualified checkpoint. CI runs it on the self-hosted M4 Max runner, using the repository variable `BRIDGE_GGUF`.
+
+### Upstream pins
+
+[`.github/upstream-pins`](.github/upstream-pins) records the full commit SHA of NNJava (`NNJAVA`) and ExpressoInference (`EXPRESSO`) that the bridge builds against. `install-upstream.sh` clones a checkout directory that does not exist yet at its pin. It refuses any checkout, new or existing (such as `../NNJava`), that is not exactly the pinned commit or has local changes.
+
+To bump a pin, replace the SHA with the full SHA of a commit on that repository's `main` (`git rev-parse origin/main` in a fetched checkout), delete `.ci/`, and run the commands above. Commit the pin change on its own, so CI proves the bridge against the new upstream.
+
+After the NNJava and ExpressoInference 0.1.0 releases, the pins and the source builds will be replaced by the released Maven bundles, installed by SHA-256 like the runtime bundles, and the bridge will depend on version 0.1.0.
