@@ -16,8 +16,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Install NNJava and ExpressoInference at their pinned commits with their released dependencies
-        run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-upstream.sh .ci/nnjava .ci/expresso
+      - name: Install NNJava, ExpressoInference and their runtime from the verified release bundles
+        run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-bundles.sh
       - name: Verify
         run: mvn -B -Dmaven.repo.local="$RUNNER_TEMP/m2" clean verify
 
@@ -34,8 +34,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Install NNJava and ExpressoInference at their pinned commits with their released dependencies
-        run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-upstream.sh .ci/nnjava .ci/expresso
+      - name: Install NNJava, ExpressoInference and their runtime from the verified release bundles
+        run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-bundles.sh
       - name: Verify including the real-checkpoint and single-process GPU tests
         run: |
           python3 scripts/with-benchmark-lock.py -- \
