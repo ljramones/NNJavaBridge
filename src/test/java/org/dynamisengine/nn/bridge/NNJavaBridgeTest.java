@@ -90,7 +90,7 @@ class NNJavaBridgeTest {
             assertEquals(EnumSet.of(Finding.Category.ARCHITECTURE, Finding.Category.ROPE_FACTORS, Finding.Category.WEIGHT_ENCODING,
                     Finding.Category.TOKENIZER, Finding.Category.TENSOR_LAYOUT), EnumSet.copyOf(categories), categories.toString());
             String message = failure.getMessage();
-            assertTrue(message.startsWith("NNJava model 'tiny': not representable in ExpressoInference 0.1.0"), message);
+            assertTrue(message.startsWith("NNJava model 'tiny': not representable in ExpressoInference 0.2.0"), message);
             assertTrue(message.contains("llama.block_count: found 2, required 32"), message);
             assertTrue(message.contains("rope_freqs.weight: found absent"), message);
             assertTrue(message.contains("required Q4_K"), message);

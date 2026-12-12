@@ -1,4 +1,4 @@
-# Bridge coverage: NNJava and ExpressoInference 0.1.0
+# Bridge coverage: NNJava and ExpressoInference 0.2.0
 
 ## Supported: Llama 3.1 8B Instruct Q4_K_M, byte-exact
 
@@ -27,4 +27,4 @@ Measured on the M4 Max, 2026-12-08:
 
 ## Runtime note
 
-NNJava's GPU backend and the engine share DynamisGPU 2.0.0, Vectrix 5.0.0 and DynamisMLKernels 0.1.0, so export and inference run in one JVM (`SingleProcessBridgeTest`). Before the engine moved to DynamisGPU 2.0 (ExpressoInference PR #1), they needed separate processes.
+NNJava's GPU backend and the engine share DynamisGPU 2.1.0, Vectrix 5.0.0 and DynamisMLKernels 0.2.0, so export and inference run in one JVM (`SingleProcessBridgeTest`). Before the engine moved to DynamisGPU 2.0 (ExpressoInference PR #1), they needed separate processes.

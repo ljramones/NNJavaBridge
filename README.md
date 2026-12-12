@@ -8,11 +8,11 @@ NNJavaBridge is the optional adapter between the [NNJava](https://github.com/ljr
 
 | Artifact | Coordinate |
 |---|---|
-| Bridge | `org.dynamisengine:nnjava-bridge:0.1.0` (GitHub release [`v0.1.0`](https://github.com/ljramones/NNJavaBridge/releases/tag/v0.1.0); [release notes](docs/release-notes-0.1.0.md)) |
+| Bridge | `org.dynamisengine:nnjava-bridge:0.2.0` (GitHub release [`v0.2.0`](https://github.com/ljramones/NNJavaBridge/releases/tag/v0.2.0); [release notes](docs/release-notes-0.2.0.md)) |
 | JPMS module | `org.dynamisengine.nn.bridge` |
 | Java package | `org.dynamisengine.nn.bridge` |
 
-The bridge brings in `org.dynamisengine:nnjava-pretrained` and `nnjava-formats` 0.1.0, and `org.dynamisengine:expresso-inference` 0.1.0 with its runtime. A consumer adds an NNJava execution backend such as `nnjava-backend-gpu` or `nnjava-backend-vectrix` (or the `neuralnetworks` aggregate) to build models. NNJava and the engine share one runtime: DynamisGPU 2.0.0, Vectrix 5.0.0 and DynamisMLKernels (GitHub release bundles). NNJava 0.1.0 was built on DynamisMLKernels 0.1.0 and ExpressoInference 0.1.0 on 0.1.1. One process loads one, so the bridge's POM manages both kernel artifacts to 0.1.1, which only extends a decode route that is byte-equal to the generic kernel. Do the same in an application that uses both products.
+The bridge brings in `org.dynamisengine:nnjava-pretrained` and `nnjava-formats` 0.2.0, and `org.dynamisengine:expresso-inference` 0.2.0 with its runtime. A consumer adds an NNJava execution backend such as `nnjava-backend-gpu` or `nnjava-backend-vectrix` (or the `neuralnetworks` aggregate) to build models. NNJava and the engine share one runtime: DynamisGPU 2.1.0, Vectrix 5.0.0 and DynamisMLKernels 0.2.0 (GitHub release bundles). NNJava 0.2.0 and ExpressoInference 0.2.0 are both built on DynamisMLKernels 0.2.0, and the bridge's POM manages the kernel artifacts to it, since one process loads one. Do the same in an application that uses both products.
 
 ## Use
 
@@ -33,7 +33,7 @@ try (var engine = LlamaModel.open(target, 4096)) { ... }
 
 ## Build
 
-The bridge builds against the NNJava and ExpressoInference 0.1.0 release bundles and their shared runtime. [`.github/scripts/install-bundles.sh`](.github/scripts/install-bundles.sh) downloads each one, verifies its SHA-256 and installs it, as CI does:
+The bridge builds against the NNJava and ExpressoInference 0.2.0 release bundles and their shared runtime. [`.github/scripts/install-bundles.sh`](.github/scripts/install-bundles.sh) downloads each one, verifies its SHA-256 and installs it, as CI does:
 
 ```sh
 MAVEN_REPOSITORY=~/.m2/repository .github/scripts/install-bundles.sh
