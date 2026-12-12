@@ -65,12 +65,12 @@ public record CompatibilityReport(String origin, List<Finding> findings) {
     /** A multi-line diagnostic suitable for an exception message or a log. */
     public String describe() {
         if (supported()) {
-            return origin + ": compatible with ExpressoInference 0.1.0";
+            return origin + ": compatible with ExpressoInference 0.2.0";
         }
         boolean engineMapping = findings.stream().allMatch(f -> f.category() == Finding.Category.NNJAVA_LOADER);
         var text = new StringBuilder(origin).append(engineMapping
-                ? ": matches the ExpressoInference 0.1.0 mapping, but NNJava cannot load it as a model ("
-                : ": not representable in ExpressoInference 0.1.0, which opens only the Llama 3.1 8B Instruct Q4_K_M GGUF mapping (")
+                ? ": matches the ExpressoInference 0.2.0 mapping, but NNJava cannot load it as a model ("
+                : ": not representable in ExpressoInference 0.2.0, which opens only the Llama 3.1 8B Instruct Q4_K_M GGUF mapping (")
                 .append(findings.size()).append(findings.size() == 1 ? " finding)\n" : " findings)\n");
         for (var group : byCategory().entrySet()) {
             text.append("  ").append(group.getKey()).append(" (").append(group.getValue().size()).append("): ")

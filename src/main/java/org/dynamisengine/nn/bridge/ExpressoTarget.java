@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The single model representation that ExpressoInference 0.1.0 opens: the Llama 3.1 8B Instruct Q4_K_M GGUF mapping.
+ * The single model representation that ExpressoInference 0.2.0 opens: the Llama 3.1 8B Instruct Q4_K_M GGUF mapping.
  *
  * <p>The values mirror {@code LlamaModel.validate} in expresso-inference 0.1.0-SNAPSHOT (ExpressoInference commit
  * 92de01e, unchanged from NNJava b1a4c5c). The engine performs the authoritative check when it opens a file; this
