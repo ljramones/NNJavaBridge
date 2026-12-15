@@ -34,6 +34,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      # An unset variable would make the real-checkpoint tests skip (-Dnnjava.test.gguf empty) and the job pass.
+      - name: Require the checkpoint
+        env:
+          GGUF: ${{ vars.BRIDGE_GGUF }}
+        run: |
+          if [ -z "$GGUF" ] || [ ! -f "$GGUF" ]; then echo "::error::BRIDGE_GGUF is unset or not a file: '$GGUF'"; exit 1; fi
       - name: Install NNJava, ExpressoInference and their runtime from the verified release bundles
         run: MAVEN_REPOSITORY="$RUNNER_TEMP/m2" bash .github/scripts/install-bundles.sh
       - name: Verify including the real-checkpoint and single-process GPU tests
